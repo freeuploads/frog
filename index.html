@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FROG - Distribution</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#070A0F;
+--panel:#0E1420;
+--panel2:#0d1f35;
+--green:#86bff9;
+--blue:#2D7DFF;
+--text:#E6E9EF;
+--muted:#8B93A7;
+--red:#ff4d4d;
+--border:rgba(255,255,255,0.08);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter}
+
+body{
+background:#13244e;
+color:var(--text);
+}
+
+/* LANDING */
+.landing{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+text-align:center;
+}
+
+.landing img{width:90px;margin-bottom:10px}
+
+.title{font-size:60px;color:var(--green);font-weight:800}
+
+.sub{color:var(--muted);max-width:500px;margin-top:10px}
+
+/* AUTH */
+.auth{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+}
+
+.box{
+background:var(--panel);
+padding:25px;
+width:380px;
+border-radius:14px;
+border:1px solid var(--border);
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+border-radius:10px;
+background:#0B1220;
+border:1px solid var(--border);
+color:white;
+font-size:12px;
+}
+
+.note{
+font-size:11px;
+color:var(--muted);
+margin-top:3px;
+}
+
+.error{
+border:1px solid var(--red)!important;
+}
+
+/* APP */
+.app{display:none}
+
+.sidebar{
+position:fixed;
+width:220px;
+height:100%;
+background:var(--panel2);
+padding:20px;
+border-right:1px solid var(--border);
+}
+
+.brand img{width:150px;margin-bottom:20px}
+
+.nav{color:var(--muted);margin:10px 0;cursor:pointer}
+
+.main{
+margin-left:220px;
+padding:20px;
+}
+
+.btn{
+padding:10px 15px;
+background:var(--green);
+border:none;
+border-radius:10px;
+font-weight:600;
+cursor:pointer;
+margin-top:10px;
+}
+
+/* ONLY ADD THIS - makes release square like Spotify */
+.release{
+display:block;
+width:180px;
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:14px;
+padding:10px;
+margin-top:10px;
+}
+
+.cover{
+width:100%;
+height:180px;
+border-radius:12px;
+object-fit:cover;
+}
+
+.release b{
+display:block;
+margin-top:8px;
+}
+
+
+.small{
+font-size:12px;
+color:var(--muted);
+}
+
+.badge{
+padding:3px 8px;
+border-radius:8px;
+font-size:10px;
+}
+
+.pending{background:orange;color:black}
+.approved{background:var(--green);color:black}
+
+/* MODAL */
+.modal{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.7);
+justify-content:center;
+align-items:center;
+}
+
+.modal-box{
+background:var(--panel);
+padding:20px;
+width:520px;
+max-height:90vh;
+overflow:auto;
+border-radius:14px;
+}
+
+#list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  align-items:flex-start;
+}
+
+.track{
+background:#0B1220;
+padding:10px;
+border-radius:10px;
+margin-top:10px;
+border:1px solid var(--border);
+}
+</style>
+</head>
+
+<body>
+
+<!-- LANDING -->
+<div class="landing" id="landing">
+<img src="froglogo.png" style="width:250px;">
+<div class="sub">Upload, distribute, and manage your music worldwide. All for free.</div>
+<button class="btn" onclick="goAuth()">Get Started</button>
+</div>
+
+<!-- AUTH -->
+<div class="auth" id="auth">
+<div class="box">
+<h2>Login</h2>
+<input id="user" placeholder="Artist Name">
+<input id="pass" placeholder="Password">
+<button class="btn" onclick="login()">Continue</button>
+</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+<div class="sidebar">
+<div class="brand"><img src="froglogo.png"></div>
+<div class="nav">Dashboard</div>
+<div class="nav">Releases</div>
+<div class="nav">Analytics</div>
+<div class="nav" onclick="logout()">Logout</div>
+</div>
+
+<div class="main">
+<h2>Your Releases</h2>
+<button class="btn" onclick="openModal()">+ New Release</button>
+<div id="list"></div>
+</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-box">
+
+<h3>Create Release</h3>
+
+<input id="title" placeholder="Release Title *">
+<div class="note">Album / EP / Single title</div>
+
+<input id="artist" placeholder="Primary Artist *">
+
+<input id="cover" type="file">
+<div class="note">Cover art (required)</div>
+
+<select id="type">
+<option value="">Type *</option>
+<option>Single</option>
+<option>EP</option>
+<option>Album</option>
+</select>
+
+<select id="mainGenre">
+<option value="">Main Genre *</option>
+<option>Hip-Hop</option>
+<option>Pop</option>
+<option>R&B</option>
+<option>Rock</option>
+<option>Electronic</option>
+<option>Jazz</option>
+</select>
+
+<select id="secGenre">
+<option value="">Secondary Genre (optional)</option>
+<option>Hip-Hop</option>
+<option>Pop</option>
+<option>R&B</option>
+<option>Rock</option>
+<option>Electronic</option>
+<option>Jazz</option>
+</select>
+
+<select id="language">
+<option value="">Language *</option>
+<option>English</option>
+<option>Spanish</option>
+<option>French</option>
+<option>Instrumental</option>
+</select>
+<div class="note">If instrumental, leave language blank or choose Instrumental</div>
+
+<input id="copyright" placeholder="Copyright Info *">
+
+<select id="releaseYear"></select>
+<select id="recordYear"></select>
+
+<div class="note">Release Year / Recording Year *</div>
+
+<h4 style="margin-top:10px;">Tracks *</h4>
+<div id="tracks"></div>
+<button class="btn" onclick="addTrack()">+ Add Track</button>
+
+<button class="btn" onclick="submit()">Submit Release</button>
+
+</div>
+</div>
+
+<script>
+
+let user = localStorage.getItem("frog_user");
+let trackCount = 0;
+
+function goAuth(){
+landing.style.display="none";
+auth.style.display="flex";
+}
+
+function login(){
+user = document.getElementById("user").value || "artist_" + Math.random();
+localStorage.setItem("frog_user", user);
+
+if(!localStorage.getItem("frog_" + user)){
+localStorage.setItem("frog_" + user, JSON.stringify([]));
+}
+
+showApp();
+}
+
+function showApp(){
+landing.style.display="none";
+auth.style.display="none";
+app.style.display="block";
+render();
+}
+
+function logout(){
+localStorage.removeItem("frog_user");
+location.reload();
+}
+
+/* YEARS */
+for(let y=2026;y>=1980;y--){
+releaseYear.innerHTML+=`<option>${y}</option>`;
+recordYear.innerHTML+=`<option>${y}</option>`;
+}
+
+function openModal(){
+modal.style.display="flex";
+}
+
+window.onclick=e=>{
+if(e.target==modal) modal.style.display="none";
+}
+
+/* TRACKS */
+function addTrack(){
+trackCount++;
+
+let div=document.createElement("div");
+div.className="track";
+div.innerHTML=`
+<input placeholder="Track Name *">
+<input placeholder="Features (optional)">
+<input type="file">
+<div class="note">MP3 required</div>
+`;
+tracks.appendChild(div);
+}
+
+/* VALIDATION */
+function validate(){
+let ok = true;
+
+let required = [
+title,
+artist,
+type,
+mainGenre,
+copyright,
+releaseYear,
+recordYear
+];
+
+required.forEach(i=>{
+if(!i || !i.value){
+i.classList.add("error");
+ok = false;
+} else {
+i.classList.remove("error");
+}
+});
+
+if(!tracks || tracks.children.length < 1){
+alert("Add at least 1 track");
+return false;
+}
+
+return ok;
+}
+
+
+/* SUBMIT */
+async function submit(){
+
+if(!validate()) return;
+
+let data = JSON.parse(localStorage.getItem("frog_"+user)) || [];
+
+/* COVER HANDLING SAFELY */
+let coverFile = document.getElementById("cover").files[0];
+let coverData = "";
+
+if(coverFile){
+coverData = await new Promise(res=>{
+let r = new FileReader();
+r.onload = ()=>res(r.result);
+r.readAsDataURL(coverFile);
+});
+}
+
+let release = {
+title: title.value,
+artist: artist.value,
+type: type.value,
+genre: mainGenre.value,
+secGenre: secGenre.value || null,
+language: language.value,
+copyright: copyright.value,
+releaseYear: releaseYear.value,
+recordYear: recordYear.value,
+cover: coverData || "",
+status: "pending",
+approve: Date.now() + 60000
+};
+
+data.push(release);
+localStorage.setItem("frog_"+user, JSON.stringify(data));
+
+modal.style.display = "none";
+render();
+}
+
+
+/* RENDER */
+function render(){
+
+let data = JSON.parse(localStorage.getItem("frog_"+user)) || [];
+
+list.innerHTML = "";
+
+/* update approval status safely */
+data = data.map(d => {
+
+if(d.status === "pending" && Date.now() > d.approve){
+d.status = "approved";
+}
+
+return d;
+});
+
+/* save updated statuses */
+localStorage.setItem("frog_"+user, JSON.stringify(data));
+
+data.forEach(d=>{
+list.innerHTML += `
+<div class="release">
+<img class="cover" src="${d.cover || 'https://via.placeholder.com/180'}">
+<b>${d.title}</b>
+<div class="small">${d.artist}</div>
+<span class="badge ${d.status}">${d.status}</span>
+</div>
+`;
+});
+}
+
+/* AUTO LOGIN */
+if(user) showApp();
+
+</script>
+
+</body>
+</html>
